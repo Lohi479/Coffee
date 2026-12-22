@@ -3,14 +3,24 @@ from pydrive.auth import GoogleAuth
 from pydrive.drive import GoogleDrive
 from hashlib import md5
 import streamlit as st
+from streamlit.errors import StreamlitSecretNotFoundError
 from oauth2client.service_account import ServiceAccountCredentials
-import os
-import json
+
+
+def get_service_account_credentials():
+    """Return configured Google credentials, or None when secrets are absent."""
+    try:
+        return st.secrets["gcp_service_account"]
+    except (KeyError, StreamlitSecretNotFoundError):
+        return None
 
 
 # Authenticate and return a Google Drive instance using Streamlit Secrets
 def authenticate_drive():
-    credentials_dict = st.secrets["gcp_service_account"]
+    credentials_dict = get_service_account_credentials()
+    if credentials_dict is None:
+        return None
+
     creds = ServiceAccountCredentials.from_json_keyfile_dict(
         credentials_dict, ["https://www.googleapis.com/auth/drive"]
     )

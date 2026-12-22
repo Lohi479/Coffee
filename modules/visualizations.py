@@ -33,9 +33,39 @@ def draw_bounding_boxes(image, boxes, labels, colors, normalize_label=None):
         font_thickness = max(2, min(width, height) // 250)
         box_thickness = max(3, min(width, height) // 200)
 
+        x1 = max(0, min(x1, width - 1))
+        y1 = max(0, min(y1, height - 1))
+        x2 = max(0, min(x2, width - 1))
+        y2 = max(0, min(y2, height - 1))
         cv2.rectangle(res_image, (x1, y1), (x2, y2), color=color, thickness=box_thickness)
-        cv2.putText(res_image, label, (x1, y1 - 10),
-                    cv2.FONT_HERSHEY_SIMPLEX, font_scale, color, font_thickness)
+
+        (text_width, text_height), baseline = cv2.getTextSize(
+            label, cv2.FONT_HERSHEY_SIMPLEX, font_scale, font_thickness
+        )
+        padding = max(4, font_thickness * 2)
+        label_top = y1 if y1 < text_height + baseline + padding * 2 else y1 - text_height - baseline - padding * 2
+        label_top = max(0, min(label_top, height - text_height - baseline - padding * 2))
+        label_left = max(0, min(x1, width - text_width - padding * 2))
+        label_bottom = min(height - 1, label_top + text_height + baseline + padding * 2)
+        label_right = min(width - 1, label_left + text_width + padding * 2)
+
+        cv2.rectangle(
+            res_image,
+            (label_left, label_top),
+            (label_right, label_bottom),
+            color=color,
+            thickness=-1,
+        )
+        cv2.putText(
+            res_image,
+            label,
+            (label_left + padding, label_bottom - baseline - padding),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            font_scale,
+            (255, 255, 255),
+            font_thickness,
+            lineType=cv2.LINE_AA,
+        )
 
     # Convert back to RGB for Streamlit display
     res_image = cv2.cvtColor(res_image, cv2.COLOR_BGR2RGB)

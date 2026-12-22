@@ -7,6 +7,7 @@ from pathlib import Path
 from components.config import settings, helper
 from modules.dialog_utils import show_disease_dialog, show_leaf_dialog, show_both_model_disease_dialog
 from modules.detection_runner import generate_preview_image, detect_with_confidence
+from components.config.settings import DISEASE_MODEL_CLASS_COLORS
 
 def check_config_changed(current_model_config):
     """Check if model configuration has changed since last detection."""
@@ -83,13 +84,7 @@ def run_detection(source_img, current_model_config, progress_callback=None):
         model_disease if detection_model_choice == "Both Models" else None,
         confidence,
         overlap_threshold,
-        cdisease_colors={
-            0: (255, 255, 0), # Yellow for Abiotic Disorder
-            1: (255, 0, 0), # Red for Cercospora
-            2: (0, 204, 0), # Green for Healthy
-            3: (255, 165, 0), # Orange for Rust
-            4: (0, 0, 0), # Black for Sooty Mold
-        },
+        cdisease_colors=DISEASE_MODEL_CLASS_COLORS,
         cleaf_colors={0: (0, 255, 0), 1: (0, 255, 255), 2: (0, 0, 255)}
     )
     
@@ -216,9 +211,6 @@ def process_detection_results(detections_with_confidence):
 
 def initialize_session_state():
     """Initialize all session state variables."""
-    if "dark_theme" not in st.session_state:
-        st.session_state.dark_theme = False
-
     if "detected_diseases" not in st.session_state:
         st.session_state.detected_diseases = []
 

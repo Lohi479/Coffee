@@ -8,6 +8,24 @@ from modules.database import save_detection_to_database
 import io
 
 
+def _open_image(image_file):
+    """Open an image from a path or a file-like object, regardless of its cursor."""
+    if hasattr(image_file, "read"):
+        try:
+            image_file.seek(0)
+        except (AttributeError, OSError):
+            pass
+
+        image_bytes = image_file.read()
+        try:
+            image_file.seek(0)
+        except (AttributeError, OSError):
+            pass
+        return Image.open(io.BytesIO(image_bytes))
+
+    return Image.open(image_file)
+
+
 def get_decimal_coordinates(gps_coords):
     """Convert GPS coordinates from degrees/minutes/seconds to decimal degrees."""
     try:
@@ -61,14 +79,7 @@ def clean_gps_data(gps_data):
 def get_gps_location(image_file):
     """Extract GPS information from image metadata with robust error handling."""
     try:
-        # Handle both file objects and file paths
-        if hasattr(image_file, "read"):
-            # It's a file-like object, read it into bytes
-            image_bytes = image_file.read()
-            image_file.seek(0)  # Reset file pointer for later use
-            img = Image.open(io.BytesIO(image_bytes))
-        else:
-            img = Image.open(image_file)
+        img = _open_image(image_file)
 
         # Try to get EXIF data safely
         try:
@@ -152,13 +163,7 @@ def get_image_taken_time(image_file):
     global has_warned_about_date_taken
 
     try:
-        # Handle both file objects and file paths
-        if hasattr(image_file, "read"):
-            image_bytes = image_file.read()
-            image_file.seek(0)  # Reset file pointer
-            img = Image.open(io.BytesIO(image_bytes))
-        else:
-            img = Image.open(image_file)
+        img = _open_image(image_file)
 
         # Try multiple methods to get EXIF data
         exif_data_bytes = None

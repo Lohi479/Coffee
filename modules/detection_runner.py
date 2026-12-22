@@ -2,6 +2,7 @@ import os
 import uuid
 import numpy as np
 import streamlit as st
+from components.config.settings import canonical_disease_name
 from modules.gps_utils import save_location_data
 from modules.image_uploader import upload_image
 from modules.processing import non_max_suppression
@@ -123,16 +124,8 @@ def generate_preview_image(
     import numpy as np
 
     def normalize_label(raw_name):
-        """Normalize label names"""
-        # Convert underscores to spaces and capitalize
-        name = raw_name.lower()
-        
-        # Special case handling
-        if name == "late-stage-rust":
-            return "rust"
-        
-        # Return the name with title case
-        return name
+        """Normalize known model labels to the shared disease catalog names."""
+        return canonical_disease_name(raw_name) or raw_name.replace("_", " ").title()
 
     try:
         if model_type == "Disease":
@@ -254,11 +247,8 @@ def detect_with_confidence(
     return detections
 
 def normalize_label(label: str) -> str:
-    # Use this function only for saving text/database entries.
-    # If label is "late-stage-rust", return "rust".
-    if label.lower() == "late-stage-rust":
-        return "rust"
-    return label
+    """Normalize disease labels without changing the model's predictions."""
+    return canonical_disease_name(label) or label
 
 # Add this function to modules/image_uploader.py
 def check_image_exists(drive, folder_id, filename):

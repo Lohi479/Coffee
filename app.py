@@ -1,153 +1,124 @@
 import streamlit as st
 from streamlit_option_menu import option_menu
-from streamlit_extras.stylable_container import stylable_container
-from components import detection, dataset, disease_tracking, team
+from components import dataset, detection, disease_tracking
 
-# Setting page layout
 st.set_page_config(
-    page_title="BrewGuard", page_icon="🍃", layout="wide", initial_sidebar_state="auto"
+    page_title="leafGuard",
+    page_icon="🍃",
+    layout="wide",
+    initial_sidebar_state="collapsed",
 )
 
-# Define color schemes
+st.html(
+    """<script>
+    if (window.location.hash === "#sooty-mold") {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
+    </script>""",
+    unsafe_allow_javascript=True,
+)
+
+GREEN = "#2E7D32"
+TEAL = "#14B8A6"
 THEME_COLORS = {
     "LIGHT": {
-        "primaryColor": "#41B3A2",
-        "backgroundColor": "#fcfcfc",
-        "secondaryBackgroundColor": "#ffffff",
-        "textColor": "#000000",
-        "logo": "static/images/logo_light.png",
-    },
-    "DARK": {
-        "primaryColor": "#00fecd",
-        "backgroundColor": "#111827",
-        "secondaryBackgroundColor": "#141b2a",
-        "textColor": "#ffffff",
-        "logo": "static/images/logo_dark.png",
-    },
+        "primaryColor": GREEN,
+        "backgroundColor": "#F8FAF9",
+        "secondaryBackgroundColor": "#FFFFFF",
+        "textColor": "#1F2937",
+    }
 }
 
 st.markdown(
-    f"""
+    """
     <style>
-    [data-testid="stSidebar"] {{
-        background-color: var(--secondary-background-color);
-    }}
-
-    [data-testid="stSidebar"] > div:first-child {{
-        padding: 16px 15px;
-    }}
-
-    [data-testid="stSidebar"] h1,
-    [data-testid="stSidebar"] h2,
-    [data-testid="stSidebar"] h3,
-    [data-testid="stSidebar"] h4 {{
-        margin-top: 6px !important;
-        margin-bottom: 4px !important;
-    }}
-
-    [data-testid="stSidebar"] .stSelectbox {{
-        margin-top: 4px !important;
-        margin-bottom: 6px !important;
-    }}
-
-    [data-testid="stSidebar"] hr {{
-        margin-top: 8px !important;
-        margin-bottom: 8px !important;
-    }}
+    .block-container {
+        width: 100%;
+        max-width: 1100px;
+        margin-inline: auto;
+        padding: 1.5rem clamp(1rem, 3vw, 2rem) 3rem;
+        box-sizing: border-box;
+    }
+    section[data-testid="stSidebar"] { display: none; }
+    #MainMenu, footer, [data-testid="stToolbar"] { display: none !important; }
+    body { font-family: Inter, sans-serif; }
+    h1 { font-size: clamp(24px, 3vw, 32px) !important; color: #1F2937; }
+    h2, h3 { color: #1F2937; }
+    [data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 4px 16px rgba(31, 41, 55, 0.07);
+        transition: transform 160ms ease, box-shadow 160ms ease;
+    }
+    [data-testid="stVerticalBlockBorderWrapper"]:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(31, 41, 55, 0.10);
+    }
+    [data-testid="stBaseButton-primary"] {
+        min-height: 44px; border-radius: 10px; background: #2E7D32; border-color: #2E7D32;
+    }
+    [data-testid="stBaseButton-secondary"] {
+        min-height: 44px; border-radius: 10px; color: #2E7D32; border-color: #2E7D32;
+    }
+    [data-testid="stFileUploader"] section { border-radius: 12px; }
+    [data-testid="stFileUploader"] button {
+        min-height: 36px;
+        padding-inline: 12px;
+        white-space: nowrap;
+        font-family: inherit;
+    }
+    .leafguard-header { display:flex; align-items:center; gap:12px; min-height:64px; }
+    .leafguard-header img { width:42px; height:42px; object-fit:contain; }
+    .leafguard-header h1 { margin:0; font-size:28px !important; font-weight:700; color:#2E7D32; }
+    @media (max-width: 700px) {
+        .block-container { width: 100%; padding: 1rem 1rem 2rem; }
+        .leafguard-header h1 { font-size:24px !important; }
+        [data-testid="stHorizontalBlock"] { gap: 0.75rem; }
+    }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-
-# Initialize session state for theme if not already set
-if "dark_theme" not in st.session_state:
-    st.session_state.dark_theme = False
-
-
-# Function to get the current theme
-def get_theme(is_dark_theme):
-    theme = THEME_COLORS["DARK"] if is_dark_theme else THEME_COLORS["LIGHT"]
-    for key, value in theme.items():
-        st.config.set_option(f"theme.{key}", value)
-    return theme
-
-
-# Set the current theme based on session state
-current_theme = get_theme(st.session_state.dark_theme)
-
-# Apply theme using custom CSS
-st.markdown(
-    f"""
-    <style>
-        :root {{
-            --primary-color: {current_theme["primaryColor"]};
-            --background-color: {current_theme["backgroundColor"]};
-            --secondary-background-color: {current_theme["secondaryBackgroundColor"]};
-            --text-color: {current_theme["textColor"]};
-        }}
-        .stApp {{
-            background-color: var(--background-color);
-            color: var(--text-color);
-        }}
-        .sidebar .sidebar-content {{
-            background-color: var(--secondary-background-color);
-        }}
-    </style>
-""",
-    unsafe_allow_html=True,
-)
-
-# Display the logo using st.image
-st.logo(current_theme["logo"], size="large", icon_image="static/images/icon.png")
-
-# Dynamic styles for option menu
-menu_styles = {
-    "container": {"padding": "0!important", "background-color": "transparent"},
-    "icon": {"color": current_theme["primaryColor"], "font-size": "15px"},
-    "nav-link": {
-        "font-size": "1rem",
-        "text-align": "center",
-        "text-shadow": "2px 2px 4px rgba(0, 0, 0, 0.2)",
-        "margin": "0px",
-        "--hover-color": current_theme["secondaryBackgroundColor"],
-        "font-family": "'Arial', 'sans-serif'",
-        "color": current_theme["textColor"],
-    },
-    "nav-link-selected": {
-        "color": current_theme["primaryColor"],
-        "font-weight": "normal",
-        "background-color": "transparent",
-        "border-radius": "0px",
-    },
-}
-
-# Navigation menu wrapped in stylable container
-with stylable_container(
-    key="menu_container",
-    css_styles=f"""
-        {{
-        background-color: {current_theme["backgroundColor"]};
-        margin-top: -40px;
-        }}
-    """,
-):
-    tab = option_menu(
-        None,
-        ["Home", "Dataset", "Map", "Team"],
-        icons=["house", "database", "map", "people"],  # Added map icon
-        menu_icon="cast",
-        default_index=0,
-        orientation="horizontal",
-        styles=menu_styles,
+brand_col, nav_col = st.columns([1, 1.5], vertical_alignment="center")
+with brand_col:
+    st.markdown(
+        '<div class="leafguard-header"><img src="/app/static/images/icon.png" alt=""><h1>leafGuard</h1></div>',
+        unsafe_allow_html=True,
     )
 
-# Content rendering based on selected tab
-if tab == "Home":
+with nav_col:
+    page = option_menu(
+        None,
+        ["Home", "Dataset", "Map"],
+        icons=["house", "database", "map"],
+        default_index=0,
+        orientation="horizontal",
+        styles={
+            "container": {"padding": "0", "background-color": "transparent"},
+            "icon": {"color": TEAL, "font-size": "16px"},
+            "nav-link": {
+                "font-size": "16px",
+                "text-align": "center",
+                "margin": "0 4px",
+                "color": "#1F2937",
+                "--hover-color": "#E8F5E9",
+            },
+            "nav-link-selected": {
+                "color": GREEN,
+                "font-weight": "600",
+                "background-color": "transparent",
+                "border-bottom": f"3px solid {GREEN}",
+                "border-radius": "0",
+            },
+        },
+    )
+
+st.divider()
+
+if page == "Home":
     detection.main(THEME_COLORS)
-elif tab == "Dataset":
+elif page == "Dataset":
     dataset.main()
-elif tab == "Map":
+else:
     disease_tracking.main(THEME_COLORS)
-elif tab == "Team":
-    team.main(THEME_COLORS)

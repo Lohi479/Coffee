@@ -2,9 +2,23 @@
 enableStaticServing = true
 
 [theme]
-primaryColor = "#41B3A2"
-backgroundColor = "#fdfdfe"
+base = "light"
+primaryColor = "#2E7D32"
+backgroundColor = "#F8FAF9"
 secondaryBackgroundColor = "#ffffff"
+textColor = "#1F2937"
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&display=swap"
+baseFontSize = 16
+baseFontWeight = 400
+headingFontSizes = ["32px", "28px", "24px", "20px", "18px", "16px"]
+headingFontWeights = [700, 700, 600, 600, 600, 500]
+baseRadius = "12px"
+buttonRadius = "10px"
+borderColor = "#E5E7EB"
+linkColor = "#14B8A6"
+chartCategoricalColors = ["#2E7D32", "#14B8A6", "#F59E0B", "#DC2626"]
+showSidebarBorder = false
 
 [client]
 toolbarMode = "minimal"
